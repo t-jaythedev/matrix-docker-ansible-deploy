@@ -1,0 +1,8 @@
+# matrix2 - Linode VPS running the Matrix stack via matrix-docker-ansible-deploy
+#
+# The 'matrix_servers' group is what setup.yml targets by default, and it is
+# also what applies group_vars/matrix_servers (the role defaults for this
+# playbook). Without the group the playbook matches no hosts and silently
+# does nothing.
+[matrix_servers]
+matrix2.mypersonalserver.co.uk ansible_host=172.236.28.219 ansible_user=root

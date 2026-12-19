@@ -1,4 +1,14 @@
-/inventory
+# Inventory is ignored upstream. This fork tracks only the matrix2 inventory,
+# on purpose: vars.yml holds no plaintext secrets (all secrets are lookups into
+# vault vars) and secrets.yml is Ansible Vault encrypted. Backups stay ignored.
+/inventory/*
+!/inventory/hosts
+!/inventory/host_vars/
+/inventory/host_vars/*
+!/inventory/host_vars/matrix2.mypersonalserver.co.uk/
+/inventory/host_vars/matrix2.mypersonalserver.co.uk/*
+!/inventory/host_vars/matrix2.mypersonalserver.co.uk/vars.yml
+!/inventory/host_vars/matrix2.mypersonalserver.co.uk/secrets.yml
 /roles/**/files/scratchpad
 .DS_Store
 .python-version

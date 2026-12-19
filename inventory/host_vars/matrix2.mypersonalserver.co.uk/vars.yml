@@ -1,0 +1,188 @@
+---
+# This variable acknowledges that you've reviewed breaking changes up to this version.
+# The playbook will fail if this is outdated, guiding you through what changed.
+# See the changelog: https://github.com/spantaleev/matrix-docker-ansible-deploy/blob/master/CHANGELOG.md# --- secrets moved to Ansible Vault 2026-11-12 ---
+# Plaintext values for matrix_homeserver_generic_secret_key,
+# postgres_connection_password, matrix_bridge_mautrix_telegram_api_hash and
+# matrix_synapse_email_smtp_pass now live in secrets.yml in this same
+# host_vars directory, encrypted with the vault password file:
+#   /home/tjay/.openclaw/workspace/state/secrets/ansible-vault-pass
+matrix_playbook_migration_validated_version: v2026.05.18.0
+
+# The bare domain name which represents your Matrix identity.
+# Matrix user IDs for your server will be of the form (`@alice:example.com`).
+#
+# Note: this playbook does not touch the server referenced here.
+# Installation happens on another server ("matrix.example.com", see `matrix_server_fqn_matrix`).
+# If you've deployed using the wrong domain, you'll have to run the Uninstalling step,
+# because you can't change the Domain after deployment.
+matrix_domain: mypersonalserver.co.uk
+# The Matrix homeserver software to install.
+# See:
+#  - `roles/custom/matrix-base/defaults/main.yml` for valid options
+#  - the `docs/configuring-playbook-IMPLEMENTATION_NAME.md` documentation page, if one is available for your implementation choice
+# By default, we use Synapse, because it's the only full-featured Matrix server at the moment.
+# Note that the homeserver implementation of a server will not be able to be changed without data loss.
+matrix_homeserver_implementation: synapse
+# A secret used as a base, for generating various other secrets.
+# You can put any string here, but generating a strong one is preferred. You can create one with a command like `pwgen -s 64 1`.
+matrix_homeserver_generic_secret_key: "{{ lookup('vars', 'vault_matrix_homeserver_generic_secret_key') }}"
+# By default, the playbook manages its own Traefik (https://doc.traefik.io/traefik/) reverse-proxy server.
+# It will retrieve SSL certificates for you on-demand and forward requests to all other components.
+# For alternatives, see `docs/configuring-playbook-own-webserver.md`.
+matrix_playbook_reverse_proxy_type: playbook-managed-traefik
+# Controls whether container networks will be created with IPv6 support.
+# If you also have IPv6 support on your server/network and AAAA DNS records pointing to the server,
+# enabling this will effectively give you full public IPv6 connectivity (powered by NAT66).
+# We recommend leaving this enabled even if you don't currently have IPv6 connectivity on your server/network.
+# This way, once you eventually get IPv6 connectivity, you won't have to change anything (besides DNS records).
+# Flipping this setting later on requires manual work (stopping services, deleting and recreating all container networks).
+# In the future, this setting will likely default to `true`, so if you really want IPv6 disabled, explicitly set this to `false`.
+# People managing Docker themselves and running an older Docker version will need additional configuration.
+# Learn more in `docs/configuring-ipv6.md`.
+devture_systemd_docker_base_ipv6_enabled: true
+# A Postgres password to use for the superuser Postgres user (called `matrix` by default).
+# The playbook creates additional Postgres users and databases (one for each enabled service) using this superuser account.
+# Changing this value subsequently requires manual work.
+# The value used here must be shorter than 100 characters.
+postgres_connection_password: "{{ lookup('vars', 'vault_postgres_connection_password') }}"
+# You can limit heavy room joins on constrained hosts.
+# docs/configuring-playbook-synapse.md#limit-joining-heavy-rooms-on-constrained-hosts
+# matrix_synapse_limit_remote_rooms_enabled: true
+# matrix_synapse_limit_remote_rooms_complexity: 1.0
+# matrix_synapse_limit_remote_rooms_admins_can_join: false
+# Server FQDN: where Synapse actually runs.
+# We override the default (matrix.<matrix_domain>) because the DNS A record lives at
+# matrix2.mypersonalserver.co.uk, not matrix.mypersonalserver.co.uk.
+matrix_server_fqn_matrix: matrix2.mypersonalserver.co.uk
+# Element Web hostname (the DNS CNAME already points element.mypersonalserver.co.uk here).
+matrix_client_element_url_prefix: https://element.mypersonalserver.co.uk
+
+# E2EE (added 2026-11-23) - encrypt NEW direct/invite rooms by default.
+# The role default is "off", which left every new DM unencrypted.
+# NOTE: this only governs rooms created AFTER the change. Existing rooms need
+# the client-side "Enable encryption" toggle in Element room settings.
+matrix_synapse_encryption_enabled_by_default_for_room_type: invite
+# --- Bridges (Path 2 upgrade: replace Plesk Docker matrix) ---
+matrix_bridge_mautrix_telegram_enabled: true
+matrix_bridge_mautrix_signal_enabled: true
+matrix_bridge_mautrix_whatsapp_enabled: true
+matrix_bridge_mautrix_meta_enabled: true
+matrix_bridge_mautrix_telegram_api_id: "30005023"
+matrix_bridge_mautrix_telegram_api_hash: "{{ lookup('vars', 'vault_matrix_bridge_mautrix_telegram_api_hash') }}"
+matrix_bridge_mautrix_telegram_send_bridge_state_messages: false
+matrix_bridge_mautrix_signal_send_bridge_state_messages: false
+matrix_bridge_mautrix_whatsapp_send_bridge_state_messages: false
+matrix_bridge_mautrix_meta_send_bridge_state_messages: false
+matrix_bridge_mautrix_meta_messenger_enabled: true
+matrix_bridge_mautrix_telegram_configuration_extension_yaml: |
+  bridge:
+    send_bridge_state_messages: false
+matrix_bridge_mautrix_signal_configuration_extension_yaml: |
+matrix_bridge_mautrix_whatsapp_configuration_extension_yaml: |
+matrix_bridge_mautrix_meta_messenger_configuration_extension_yaml: |
+matrix_bridge_mautrix_meta_instagram_configuration_extension_yaml: |
+
+# Ketesa (etke.cc Synapse Admin fork) — added 2026-10-19 per punch-list item
+matrix_ketesa_enabled: true
+matrix_ketesa_path_prefix: /ketesa
+
+matrix_synapse_email_enabled: true
+matrix_synapse_email_smtp_host: "tjay.me.uk"
+matrix_synapse_email_smtp_port: 465
+matrix_synapse_email_smtp_user: "tjay@tjay.me.uk"
+matrix_synapse_email_smtp_pass: "{{ lookup('vars', 'vault_matrix_synapse_email_smtp_pass') }}"
+matrix_synapse_email_require_transport_security: true
+matrix_synapse_email_notif_from: "Matrix <matrix@tjay.me.uk>"
+matrix_synapse_email_enable_notifs: true
+matrix_synapse_email_notif_for_new_users: true
+matrix_synapse_email_client_base_url: "https://element.mypersonalserver.co.uk"
+exim_relay_relay_host_name: "tjay.me.uk"
+exim_relay_relay_protocol: "smtps"
+exim_relay_relay_user_name: "tjay@tjay.me.uk"
+exim_relay_relay_user_pass: "{{ lookup('vars', 'vault_exim_relay_relay_user_pass') }}"
+exim_relay_sender_address: "matrix@tjay.me.uk"
+# --- end plesk SMTP relay ---
+
+# --- mail via Plesk relay (added 2026-07-20, tier-2 exim item) ---
+# Synapse talks DIRECT to Plesk. exim-relay is disabled below (orphaned, separate
+# Docker network, unused by Synapse). Both 465 implicit-TLS and 25+STARTTLS verified working.
+exim_relay_enabled: false
+matrix_synapse_email_enabled: true
+matrix_synapse_email_smtp_host: "tjay.me.uk"
+matrix_synapse_email_smtp_port: 465
+matrix_synapse_email_smtp_user: "tjay@tjay.me.uk"
+matrix_synapse_email_smtp_pass: "{{ lookup('vars', 'vault_matrix_synapse_email_smtp_pass') }}"
+matrix_synapse_email_require_transport_security: true
+matrix_synapse_email_notif_from: "Matrix <matrix@tjay.me.uk>"
+matrix_synapse_email_enable_notifs: true
+matrix_synapse_email_notif_for_new_users: true
+matrix_synapse_email_client_base_url: "https://element.mypersonalserver.co.uk"
+# --- end mail via Plesk relay ---
+
+# --- coturn / TURN (added 2026-10-22, tier-2 coturn item) ---
+# TURN for Element voice/video on 172.236.28.219. Linode cloud firewall allows:
+#   3478/tcp+udp  TURN   5349/tcp+udp  TURNS (tls off by default, harmless)
+#   49152-49172/udp        relay range = playbook default (20 ports)
+# ufw inactive on the host, so no host-side rule needed.
+coturn_enabled: true
+coturn_turn_external_ip_addresses:
+  - "172.236.28.219"
+# hostname left at matrix2 default so Traefik certs resolve, no new DNS needed.
+# playbook auto-generates the TURN shared secret into both synapse and coturn.
+# --- end coturn / TURN ---
+
+# --- Borg backup to Gen8 (added 2026-11-18) ---------------------------------
+# Borg/borgmatic backup of the whole Matrix stack, shipped over SSH to the
+# Gen8 backup repository (192.168.1.71, the mergerfs pool).
+#
+# The remote side is a dedicated 'bk-borg' account whose login shell is a
+# wrapper that can ONLY exec 'borg serve --restrict-to-path /mnt/storage/borg'.
+# The Matrix server therefore cannot touch anything else on Gen8 - it can only
+# write into the Borg repo area, which is the same per-source isolation
+# pattern the SFTP backup accounts use.
+#
+# The repository itself is created on first run (borgmatic rcreate).
+# Secrets (SSH private key + encryption passphrase) live in secrets.yml,
+# encrypted with the Ansible Vault.
+backup_borg_enabled: true
+
+backup_borg_location_repositories:
+  - "ssh://bk-borg@81.130.175.23:2222/./repo/matrix"
+
+backup_borg_storage_encryption_passphrase: "{{ lookup('vars', 'vault_backup_borg_storage_encryption_passphrase') }}"
+backup_borg_ssh_key_private: "{{ lookup('vars', 'vault_backup_borg_ssh_key_private') }}"
+
+# The remote borg needs to reach the repo path on Gen8. The bk-borg account's
+# home is /srv/borg and the repo lives at /mnt/storage/borg/matrix, so the
+# relative path './matrix' resolves against the restricted root.
+backup_borg_location_remote_path: "borg"
+
+# The role's default 04:00 schedule with 2h randomised delay would overlap
+# with the Gen8 backups. 05:30 keeps it clear of the 03:20-03:50 window.
+backup_borg_schedule: "*-*-* 05:30:00"
+backup_borg_schedule_randomized_delay_sec: 1h
+
+# Retention: the role defaults (7 daily / 4 weekly / 12 monthly / 2 yearly).
+# Borg deduplicates, and the Matrix data set is ~900 MB, so a year is cheap.
+backup_borg_retention_keep_hourly: 0
+backup_borg_retention_keep_daily: 7
+backup_borg_retention_keep_weekly: 4
+backup_borg_retention_keep_monthly: 12
+backup_borg_retention_keep_yearly: 2
+
+# The role group_vars default resolves the Postgres password from
+# postgres_connection_password. Set it explicitly so borgmatic gets the real
+# value rather than the vault_ placeholder.
+backup_borg_postgresql_databases_password: "{{ lookup('vars', 'vault_postgres_connection_password') }}"
+
+# --- Beszel agent (added 2026-12-19) ---------------------------------------
+# role: roles/custom/matrix-beszel-agent (this repo), tag setup-beszel-agent.
+# Token is a vault secret in secrets.yml.
+matrix_beszel_agent_enabled: true
+matrix_beszel_agent_version: "0.21.2"
+matrix_beszel_agent_hub_url: "https://cluster.mypersonalserver.co.uk"
+matrix_beszel_agent_hub_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBpZiyjEeSLVf/30d5QGI05hiq9zjKpN/GEwNKZCtZ3f"
+matrix_beszel_agent_token: "{{ lookup('vars', 'vault_beszel_agent_token') }}"
+# sha256 of beszel-agent_linux_amd64.tar.gz for v0.21.2
+matrix_beszel_agent_checksum: "sha256:0359a4c3b9d800ba865b2be4081c7f0df8ba29a8c5c0ac76e72f490f28496909"
