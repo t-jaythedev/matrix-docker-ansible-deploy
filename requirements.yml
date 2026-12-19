@@ -1,103 +1,104 @@
 ---
+roles:
 
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-aux.git
-  version: v2.0.0-1
-  name: auxiliary
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-backup_borg.git
-  version: v1.4.5-2.2.2-0
-  name: backup_borg
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-cinny.git
-  version: v5.0.2-1
-  name: cinny
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-cleanup.git
-  version: v2.0.0-2
-  name: cleanup
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-container-socket-proxy.git
-  version: v3.4-5
-  name: container_socket_proxy
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-coturn.git
-  version: v4.19.2-3
-  name: coturn
-  activation_prefix: coturn_
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-ddclient.git
-  version: v4.0.0-19
-  name: ddclient
-  activation_prefix: ddclient_
-- src: git+https://github.com/geerlingguy/ansible-role-docker
-  version: 8.0.1
-  name: docker
-- src: git+https://github.com/devture/com.devture.ansible.role.docker_sdk_for_python.git
-  version: 542a2d68db4e9a8e9bb4b508052760b900c7dce6
-  name: docker_sdk_for_python
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-etherpad.git
-  version: v3.3.24-1
-  name: etherpad
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-exim-relay.git
-  version: v4.100.2-r0-0-0
-  name: exim_relay
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-grafana.git
-  version: v13.4.0-1
-  name: grafana
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-hydrogen.git
-  version: v0.5.1-16
-  name: hydrogen
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-jitsi.git
-  version: v11509-2-1
-  name: jitsi
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-livekit-server.git
-  version: v1.13.11-5
-  name: livekit_server
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-matrixto.git
-  version: v0.0.0-0
-  name: matrixto
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-ntfy.git
-  version: v2.38.4-0
-  name: ntfy
-- src: git+https://github.com/devture/com.devture.ansible.role.playbook_help.git
-  version: 717de2c7fb03f8124abc2beeb34980305f723f33
-  name: playbook_help
-- src: git+https://github.com/devture/com.devture.ansible.role.playbook_runtime_messages.git
-  version: 9b4b088c62b528b73a9a7c93d3109b091dd42ec6
-  name: playbook_runtime_messages
-- src: git+https://github.com/devture/com.devture.ansible.role.playbook_state_preserver.git
-  version: dd6e15246b7a9a2d921e0b3f9cd8a4a917a1bb2f
-  name: playbook_state_preserver
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-postgres.git
-  version: v19.0-1
-  name: postgres
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-postgres-backup.git
-  version: v19-0
-  name: postgres_backup
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus.git
-  version: v3.16.0-5
-  name: prometheus
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus-nginxlog-exporter.git
-  version: v1.11.0-8
-  name: prometheus_nginxlog_exporter
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus-node-exporter.git
-  version: v1.13.1-5
-  name: prometheus_node_exporter
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus-postgres-exporter.git
-  version: v0.21.1-7
-  name: prometheus_postgres_exporter
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-sable.git
-  version: v26.12.3-0
-  name: sable
-- src: git+https://github.com/devture/com.devture.ansible.role.systemd_docker_base.git
-  version: v1.5.0-0
-  name: systemd_docker_base
-- src: git+https://github.com/devture/com.devture.ansible.role.systemd_service_manager.git
-  version: v3.2.1-0
-  name: systemd_service_manager
-- src: git+https://github.com/devture/com.devture.ansible.role.timesync.git
-  version: v1.1.0-1
-  name: timesync
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-traefik.git
-  version: v3.8.1-1
-  name: traefik
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-traefik-certs-dumper.git
-  version: v2.11.4-4
-  name: traefik_certs_dumper
-- src: git+https://github.com/mother-of-all-self-hosting/ansible-role-valkey.git
-  version: v9.2.2-2
-  name: valkey
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-aux.git
+    version: v2.0.0-1
+    name: auxiliary
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-backup_borg.git
+    version: v1.4.5-2.2.2-0
+    name: backup_borg
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-cinny.git
+    version: v5.0.2-1
+    name: cinny
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-cleanup.git
+    version: v2.0.0-2
+    name: cleanup
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-container-socket-proxy.git
+    version: v3.4-5
+    name: container_socket_proxy
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-coturn.git
+    version: v4.19.2-3
+    name: coturn
+    activation_prefix: coturn_
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-ddclient.git
+    version: v4.0.0-19
+    name: ddclient
+    activation_prefix: ddclient_
+  - src: git+https://github.com/geerlingguy/ansible-role-docker
+    version: 8.0.1
+    name: docker
+  - src: git+https://github.com/devture/com.devture.ansible.role.docker_sdk_for_python.git
+    version: 542a2d68db4e9a8e9bb4b508052760b900c7dce6
+    name: docker_sdk_for_python
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-etherpad.git
+    version: v3.3.24-1
+    name: etherpad
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-exim-relay.git
+    version: v4.100.2-r0-0-0
+    name: exim_relay
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-grafana.git
+    version: v13.4.0-1
+    name: grafana
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-hydrogen.git
+    version: v0.5.1-16
+    name: hydrogen
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-jitsi.git
+    version: v11509-2-1
+    name: jitsi
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-livekit-server.git
+    version: v1.13.11-5
+    name: livekit_server
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-matrixto.git
+    version: v0.0.0-0
+    name: matrixto
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-ntfy.git
+    version: v2.38.4-0
+    name: ntfy
+  - src: git+https://github.com/devture/com.devture.ansible.role.playbook_help.git
+    version: 717de2c7fb03f8124abc2beeb34980305f723f33
+    name: playbook_help
+  - src: git+https://github.com/devture/com.devture.ansible.role.playbook_runtime_messages.git
+    version: 9b4b088c62b528b73a9a7c93d3109b091dd42ec6
+    name: playbook_runtime_messages
+  - src: git+https://github.com/devture/com.devture.ansible.role.playbook_state_preserver.git
+    version: dd6e15246b7a9a2d921e0b3f9cd8a4a917a1bb2f
+    name: playbook_state_preserver
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-postgres.git
+    version: v19.0-1
+    name: postgres
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-postgres-backup.git
+    version: v19-0
+    name: postgres_backup
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus.git
+    version: v3.16.0-5
+    name: prometheus
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus-nginxlog-exporter.git
+    version: v1.11.0-8
+    name: prometheus_nginxlog_exporter
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus-node-exporter.git
+    version: v1.13.1-5
+    name: prometheus_node_exporter
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-prometheus-postgres-exporter.git
+    version: v0.21.1-7
+    name: prometheus_postgres_exporter
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-sable.git
+    version: v26.12.3-0
+    name: sable
+  - src: git+https://github.com/devture/com.devture.ansible.role.systemd_docker_base.git
+    version: v1.5.0-0
+    name: systemd_docker_base
+  - src: git+https://github.com/devture/com.devture.ansible.role.systemd_service_manager.git
+    version: v3.2.1-0
+    name: systemd_service_manager
+  - src: git+https://github.com/devture/com.devture.ansible.role.timesync.git
+    version: v1.1.0-1
+    name: timesync
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-traefik.git
+    version: v3.8.1-1
+    name: traefik
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-traefik-certs-dumper.git
+    version: v2.11.4-4
+    name: traefik_certs_dumper
+  - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-valkey.git
+    version: v9.2.2-2
+    name: valkey
