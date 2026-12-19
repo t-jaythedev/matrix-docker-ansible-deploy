@@ -1,3 +1,9 @@
+# 2026-12-19
+
+## Optional Beszel metrics agent role (`matrix-beszel-agent`)
+
+The playbook can now install the Beszel metrics agent as a systemd service via the new `custom/matrix-beszel-agent` role, disabled by default (`matrix_beszel_agent_enabled: false`). Enable it and provide the hub URL, hub public key and universal token (vault) in your host vars, then run `just run-tags setup-beszel-agent`. The agent connects out over WebSocket; no inbound port is opened.
+
 # 2026-12-10
 
 ## Matrix Corporal has been discontinued

@@ -6838,3 +6838,5 @@ matrix_livekit_jwt_service_appservice_registration_hs_token: "{{ (matrix_homeser
 # /matrix-livekit-jwt-service                                          #
 #                                                                      #
 ########################################################################
+
+matrix_beszel_agent_enabled: false

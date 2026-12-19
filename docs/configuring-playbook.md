@@ -216,6 +216,8 @@ Bots provide various additional functionality to your installation.
 
 Services that help you in administrating and monitoring your Matrix installation.
 
+- [Setting up the Beszel agent](configuring-playbook-beszel-agent.md)
+
 - [Setting up Prometheus Alertmanager integration via matrix-alertmanager-receiver](configuring-playbook-alertmanager-receiver.md)
 
 - [Enabling metrics and graphs (Prometheus, Grafana) for your Matrix server](configuring-playbook-prometheus-grafana.md)

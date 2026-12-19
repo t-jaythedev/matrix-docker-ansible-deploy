@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 Builder
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+
+# The role owns the version: disable/remove the official installer's daily
+# beszel-agent-update.timer before installing the pinned binary.
+
+- name: Assert the beszel agent variables are set and the architecture is known
+  ansible.builtin.assert:
+    that:
+      - matrix_beszel_agent_version | string | length > 0
+      - matrix_beszel_agent_hub_url | string | length > 0
+      - matrix_beszel_agent_token | string | length > 0
+      - matrix_beszel_agent_hub_key | string | length > 0
+      - ansible_architecture in matrix_beszel_agent_arch_map
+    fail_msg: >-
+      matrix_beszel_agent needs version, hub_url, token (vault) and hub_key,
+      and an architecture in matrix_beszel_agent_arch_map
+      (got '{{ ansible_architecture }}').
+    quiet: true
+
+- name: Create the beszel agent group
+  ansible.builtin.group:
+    name: "{{ matrix_beszel_agent_group }}"
+    system: true
+    state: present
+
+- name: Create the beszel agent user
+  ansible.builtin.user:
+    name: "{{ matrix_beszel_agent_user }}"
+    group: "{{ matrix_beszel_agent_group }}"
+    system: true
+    shell: /bin/false
+    create_home: false
+    state: present
+
+- name: Check for the installer's beszel agent updater units
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /etc/systemd/system/beszel-agent-update.timer
+    - /etc/systemd/system/beszel-agent-update.service
+  register: matrix_beszel_agent_updater_units
+
+- name: Stop and disable the beszel agent updater timer
+  ansible.builtin.systemd:
+    name: beszel-agent-update.timer
+    state: stopped
+    enabled: false
+  when: matrix_beszel_agent_updater_units.results[0].stat.exists
+
+- name: Remove the beszel agent updater units
+  ansible.builtin.file:
+    path: "{{ item.item }}"
+    state: absent
+  loop: "{{ matrix_beszel_agent_updater_units.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stat.exists
+  notify: Reload systemd
+
+- name: Create the beszel agent install directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ matrix_beszel_agent_install_dir }}"
+    - "{{ matrix_beszel_agent_install_dir }}/releases"
+    - "{{ matrix_beszel_agent_release_dir }}"
+
+- name: Download the beszel agent release archive
+  ansible.builtin.get_url:
+    url: "{{ matrix_beszel_agent_download_url }}"
+    dest: "{{ matrix_beszel_agent_install_dir }}/{{ matrix_beszel_agent_asset }}"
+    checksum: "{{ matrix_beszel_agent_checksum | default(omit, true) }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not ansible_check_mode
+
+- name: Extract the beszel agent release
+  ansible.builtin.unarchive:
+    src: "{{ matrix_beszel_agent_install_dir }}/{{ matrix_beszel_agent_asset }}"
+    dest: "{{ matrix_beszel_agent_release_dir }}/"
+    remote_src: true
+    creates: "{{ matrix_beszel_agent_release_dir }}/beszel-agent"
+    extra_opts:
+      - --no-same-owner
+  when: not ansible_check_mode
+
+- name: Install the beszel agent binary
+  ansible.builtin.copy:
+    src: "{{ matrix_beszel_agent_release_dir }}/beszel-agent"
+    dest: "{{ matrix_beszel_agent_install_dir }}/beszel-agent"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+  when: not ansible_check_mode
+  notify: Restart beszel agent
+
+- name: Create the beszel agent configuration directory
+  ansible.builtin.file:
+    path: "{{ matrix_beszel_agent_env_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the beszel agent environment file
+  ansible.builtin.template:
+    src: beszel-agent.env.j2
+    dest: "{{ matrix_beszel_agent_env_file }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart beszel agent
+
+- name: Install the beszel agent systemd unit
+  ansible.builtin.template:
+    src: beszel-agent.service.j2
+    dest: /etc/systemd/system/beszel-agent.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart beszel agent
+
+- name: Enable and start the beszel agent service
+  ansible.builtin.systemd:
+    name: beszel-agent
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Confirm the beszel agent service is running
+  ansible.builtin.command:
+    cmd: systemctl is-active beszel-agent
+  register: matrix_beszel_agent_active
+  changed_when: false
+  check_mode: false
+  retries: 5
+  delay: 2
+  until: matrix_beszel_agent_active.stdout == "active"
+  when: not ansible_check_mode

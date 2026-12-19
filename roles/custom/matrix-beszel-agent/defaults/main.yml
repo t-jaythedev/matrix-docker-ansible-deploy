@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Builder
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+
+# matrix-beszel-agent - the Beszel metrics agent, installed as a systemd service.
+#
+# The agent dials OUT to the hub over a WebSocket using HUB_URL + TOKEN.
+# The hub's permanent universal token lets an unknown agent auto-register.
+
+matrix_beszel_agent_enabled: false
+
+# Release version to install, e.g. "0.21.2".
+matrix_beszel_agent_version: "0.21.2"
+
+# The hub's public URL, e.g. https://beszel.example.com
+matrix_beszel_agent_hub_url: ""
+
+# The hub universal token (a UUID). Lives in the Ansible vault.
+matrix_beszel_agent_token: ""
+
+# The hub's SSH public key (the KEY environment variable). Not a secret,
+# but estate-specific.
+matrix_beszel_agent_hub_key: ""
+
+# Optional sha256 of the release archive (sha256: prefix optional).
+matrix_beszel_agent_checksum: ""
+
+matrix_beszel_agent_install_dir: /opt/beszel-agent
+matrix_beszel_agent_user: beszel
+matrix_beszel_agent_group: beszel
+matrix_beszel_agent_env_file: /etc/beszel-agent/agent.env
+matrix_beszel_agent_port: 45876
+
+matrix_beszel_agent_arch_map:
+  aarch64: arm64
+  x86_64: amd64
+  armv7l: armv7
+  armv6l: armv6
+
+matrix_beszel_agent_asset: >-
+  beszel-agent_linux_{{ matrix_beszel_agent_arch_map[ansible_architecture] }}.tar.gz
+
+matrix_beszel_agent_download_url: >-
+  https://github.com/henrygd/beszel/releases/download/v{{ matrix_beszel_agent_version }}/{{ matrix_beszel_agent_asset }}
+
+matrix_beszel_agent_release_dir: >-
+  {{ matrix_beszel_agent_install_dir }}/releases/{{ matrix_beszel_agent_version }}

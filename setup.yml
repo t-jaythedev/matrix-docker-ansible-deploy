@@ -147,6 +147,7 @@
 
     - custom/matrix-user-creator
     - custom/matrix-common-after
+    - custom/matrix-beszel-agent
 
     - role: galaxy/auxiliary
 

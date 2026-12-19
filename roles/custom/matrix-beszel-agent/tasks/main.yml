@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Builder
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+
+- tags:
+    - setup-all
+    - setup-beszel-agent
+    - install-all
+    - install-beszel-agent
+  block:
+    - when: matrix_beszel_agent_enabled | bool
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/install.yml"
